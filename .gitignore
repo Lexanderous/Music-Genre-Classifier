@@ -1,0 +1,28 @@
+# Data (GTZAN is downloaded by the user; see data/README.md)
+data/raw/
+data/processed/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.coverage
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# Generated reports (headline results are committed in docs/ and reports/metrics.csv)
+reports/cnn_history.csv
+
+# OS
+.DS_Store
+Thumbs.db
+reports_train.log

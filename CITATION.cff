@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Music Genre Classifier: log-mel CNN and audio-feature ensemble on GTZAN"
+type: software
+version: 1.0.0
+date-released: 2026-12-20
+license: MIT
+repository-code: "https://github.com/Lexanderous/music-genre-classifier"
+authors:
+  - family-names: Bhattacharya
+    given-names: Debabrata
+keywords:
+  - music genre classification
+  - audio
+  - deep learning
+  - GTZAN
+  - mel spectrogram

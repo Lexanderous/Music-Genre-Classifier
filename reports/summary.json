@@ -1,0 +1,25 @@
+{
+  "tracks": {
+    "train": 699,
+    "val": 150,
+    "test": 150
+  },
+  "segments": {
+    "train": 6990,
+    "val": 1500,
+    "test": 1500
+  },
+  "best_model_by_validation": "CNN (log-mel)",
+  "best_model_test": {
+    "val_segment_accuracy": 0.8387,
+    "val_track_accuracy": 0.8933,
+    "val_track_macro_f1": 0.8927,
+    "val_track_top3": 0.98,
+    "test_segment_accuracy": 0.848,
+    "test_track_accuracy": 0.8867,
+    "test_track_macro_f1": 0.8865,
+    "test_track_top3": 0.9667,
+    "train_seconds": 587.9254
+  },
+  "best_classical": "Gradient Boosting"
+}

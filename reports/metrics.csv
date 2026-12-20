@@ -1,0 +1,8 @@
+model,val_segment_accuracy,val_track_accuracy,val_track_macro_f1,val_track_top3,test_segment_accuracy,test_track_accuracy,test_track_macro_f1,test_track_top3,train_seconds
+Logistic Regression,0.6713,0.7667,0.7697,0.9267,0.684,0.76,0.7567,0.9533,0.607
+k-Nearest Neighbours,0.6293,0.7333,0.7328,0.94,0.6313,0.72,0.7141,0.9267,0.1988
+Random Forest,0.6987,0.7733,0.7692,0.9467,0.6973,0.78,0.7809,0.94,3.4209
+Gradient Boosting,0.7433,0.8333,0.8355,0.9333,0.7493,0.8333,0.8317,0.96,24.7454
+SVM (RBF),0.726,0.82,0.8187,0.9533,0.718,0.7867,0.7785,0.9533,13.7313
+CNN (log-mel),0.8387,0.8933,0.8927,0.98,0.848,0.8867,0.8865,0.9667,587.9254
+Ensemble (CNN + Gradient Boosting),0.7947,0.88,0.8822,0.96,0.8027,0.88,0.8792,0.96,

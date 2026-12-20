@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music Genre Classifier</title>
+<style>
+  :root { --ink:#1b1f24; --muted:#5b6470; --line:#e3e6ea; --accent:#2a5d9f; --bg:#f7f8fa; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:720px; margin:48px auto; padding:0 20px; }
+  h1 { font-size:28px; margin:0 0 4px; }
+  p.lead { color:var(--muted); margin:0 0 28px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:24px; margin-bottom:20px; }
+  .drop { display:block; border:2px dashed var(--line); border-radius:8px; padding:32px; text-align:center; cursor:pointer; transition:border-color .15s; }
+  .drop.over, .drop:hover { border-color:var(--accent); }
+  .drop input { display:none; }
+  .file { margin-top:8px; color:var(--muted); font-size:14px; }
+  button { margin-top:16px; width:100%; padding:12px; font-size:16px; border:0; border-radius:8px; background:var(--accent); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  audio { display:block; width:100%; margin-top:16px; }
+  .result h2 { margin:0; font-size:24px; text-transform:capitalize; }
+  .meta { color:var(--muted); font-size:14px; margin-bottom:16px; }
+  .row { display:grid; grid-template-columns:90px 1fr 56px; align-items:center; gap:10px; margin:6px 0; font-size:14px; }
+  .bar { height:10px; background:var(--line); border-radius:5px; overflow:hidden; }
+  .bar span { display:block; height:100%; background:var(--accent); }
+  .err { color:#b42318; }
+  footer { color:var(--muted); font-size:13px; text-align:center; margin-top:28px; }
+  footer a { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Music Genre Classifier</h1>
+  <p class="lead">Upload a song or clip. The model analyses up to two minutes in 3-second windows and predicts one of ten genres.</p>
+
+  <div class="card">
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".wav,.mp3,.flac,.ogg,.au,.m4a">
+      <strong>Choose an audio file</strong> or drop it here
+      <div class="file" id="fname">WAV, MP3, FLAC or OGG, up to 25 MB</div>
+    </label>
+    <audio id="player" controls hidden></audio>
+    <button id="go" disabled>Classify</button>
+  </div>
+
+  <div class="card result" id="result" hidden></div>
+
+  <footer>Trained on GTZAN. CNN on log-mel spectrograms, 88.7% accuracy on held-out tracks.
+    <a href="/docs">API documentation</a></footer>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let chosen = null;
+
+function choose(f) {
+  chosen = f;
+  $("fname").textContent = f ? `${f.name} (${(f.size / 1048576).toFixed(1)} MB)` : "";
+  $("go").disabled = !f;
+  if (f) { $("player").src = URL.createObjectURL(f); $("player").hidden = false; }
+}
+
+$("file").addEventListener("change", (e) => choose(e.target.files[0]));
+["dragover", "dragenter"].forEach((t) => $("drop").addEventListener(t, (e) => { e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave", "drop"].forEach((t) => $("drop").addEventListener(t, () => $("drop").classList.remove("over")));
+$("drop").addEventListener("drop", (e) => { e.preventDefault(); choose(e.dataTransfer.files[0]); });
+
+$("go").addEventListener("click", async () => {
+  const box = $("result");
+  box.hidden = false;
+  box.innerHTML = "<div class='meta'>Analysing...</div>";
+  $("go").disabled = true;
+  const body = new FormData();
+  body.append("file", chosen);
+  try {
+    const res = await fetch("/api/predict", { method: "POST", body });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || res.statusText);
+    const rows = Object.entries(data.probabilities).sort((a, b) => b[1] - a[1]).map(([g, p]) =>
+      `<div class="row"><span>${g}</span><div class="bar"><span style="width:${(p * 100).toFixed(1)}%"></span></div><span>${(p * 100).toFixed(1)}%</span></div>`).join("");
+    box.innerHTML = `<h2>${data.genre}</h2><div class="meta">${(data.confidence * 100).toFixed(1)}% confidence, ${data.segments} segments, model: ${data.model}</div>${rows}`;
+  } catch (err) {
+    box.innerHTML = `<div class="err">${err.message}</div>`;
+  } finally {
+    $("go").disabled = false;
+  }
+});
+</script>
+</body>
+</html>
